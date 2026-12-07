@@ -1065,7 +1065,7 @@ public async Task FinalizeACChecks()
 				{
 					++numClosed;
 				}
-				else if (memberEntry.SlotState == EPlayerType.SLOT_EASY_AI || memberEntry.SlotState == EPlayerType.SLOT_MED_AI || memberEntry.SlotState == EPlayerType.SLOT_BRUTAL_AI)
+				else if (memberEntry.IsAI())
 				{
 					++numAI;
 				}
@@ -1389,7 +1389,7 @@ public async Task FinalizeACChecks()
 		}
 
 		public bool IsHuman() {  return SlotState == EPlayerType.SLOT_PLAYER; }
-		public bool IsAI() { return SlotState == EPlayerType.SLOT_EASY_AI || SlotState == EPlayerType.SLOT_MED_AI || SlotState == EPlayerType.SLOT_BRUTAL_AI; }
+		public bool IsAI() { return SlotState == EPlayerType.SLOT_EASY_AI || SlotState == EPlayerType.SLOT_MED_AI || SlotState == EPlayerType.SLOT_BRUTAL_AI || SlotState == EPlayerType.SLOT_MAVERICK_AI; }
 
 		private void DirtyRetransmit()
 		{
