@@ -1422,8 +1422,6 @@ public async Task FinalizeACChecks()
 				// END NETWORK DISCONNECT
 			}
 
-			await OnAfterPlayerLeft(UserID);
-
 			DirtyRetransmit();
 		}
 

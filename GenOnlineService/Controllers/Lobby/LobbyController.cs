@@ -620,7 +620,7 @@ namespace GenOnlineService.Controllers
 					if ((strMap != null && strMap.Length > 255) || (strMapPath != null && strMapPath.Length > 512))
 					{
 						Response.StatusCode = (int)HttpStatusCode.BadRequest;
-						return;
+						return null;
 					}
 
 					if (strMap != null && strMapPath != null)
