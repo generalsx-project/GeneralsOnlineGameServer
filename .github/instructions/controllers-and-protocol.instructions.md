@@ -18,7 +18,8 @@ applyTo: "GenOnlineService/Controllers/**,GenOnlineService/Constants.cs,GenOnlin
 - **Concurrency & timer safety**:
   - Shared session, lobby, and queue state lives in `ConcurrentDictionary` / `ConcurrentList` — avoid unsynchronized mutations.
   - Never block the 5ms `LobbyManager.Tick()` loop with destructive teardown; queue destroyed lobbies for `ProcessLobbiesNeedingDestroyed()` (separate 5ms timer).
-  - Guard WebSocket `SendAsync` calls with socket state checks and respect `WebSocket:TickTimeoutMs`.
+  - Outbound WebSocket frames go through `UserSession.QueueWebsocketSend` (bounded `Channel<byte[]>` drained by a single dedicated `RunSendLoop` writer per socket); never call `WebSocket.SendAsync` directly from multiple paths, and keep protocol ping/pong (`c_KeepAliveInterval` / `c_KeepAliveTimeout`) alongside legacy JSON keep-alive.
+  - Serialize lobby mutations (`Members`, `Owner`, slot state, ready state, mesh-check state) through `lobby.RunExclusiveAsync(...)` (`m_LobbyGate`); never re-enter `RunExclusiveAsync` on the same lobby (enforced in Debug builds), and run kick removals after releasing the gate.
 - **TURN & lobby invariants**:
   - Always clean up Cloudflare Calls TURN credentials via `TURNCredentialManager.DeleteCredentialsForUser(userID)` on leave, kick, and disconnect.
   - Preserve clean player display names in staging rooms and match history; apply optional platform tags (`[WIN]`, `[MAC]`, `[LNX]`) and continent tags only where gated by `Lobby:*` configuration.
