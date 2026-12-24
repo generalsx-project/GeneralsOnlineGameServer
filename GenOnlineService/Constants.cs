@@ -796,8 +796,13 @@ namespace GenOnlineService
 								SharedUserData? sharedUserData = WebSocketManager.GetSharedDataForUser(sess.m_UserID);
 								if (sharedUserData != null)
 								{
-									// add to member list
-									string strDisplayName = sharedUserData.IsAdmin() ? String.Format("[\u2605\u2605GO STAFF\u2605\u2605] {0}", sharedUserData.m_strDisplayName) : sharedUserData.m_strDisplayName;
+									// add to member list (hidden admin by default; controlled by Lobby:show_admin_tag and Lobby:show_admin_badge)
+									bool bShowAdminTag = Program.g_Config.GetSection("Lobby").GetValue<bool?>("show_admin_tag") ?? false;
+									bool bShowAdminBadge = Program.g_Config.GetSection("Lobby").GetValue<bool?>("show_admin_badge") ?? false;
+									bool bDisplayAsAdmin = sharedUserData.IsAdmin() && bShowAdminBadge;
+									string strDisplayName = (sharedUserData.IsAdmin() && bShowAdminTag)
+										? String.Format("[\u2605\u2605GO STAFF\u2605\u2605] {0}", sharedUserData.m_strDisplayName)
+										: sharedUserData.m_strDisplayName;
 									
 									// append client, if not game
 									if (sessType != EUserSessionType.GameClient)
@@ -839,7 +844,7 @@ namespace GenOnlineService
 									}
 									
 
-									memberListUpdate.members.Add(new RoomMember(sess.m_UserID, strDisplayName, sharedUserData.IsAdmin()));
+									memberListUpdate.members.Add(new RoomMember(sess.m_UserID, strDisplayName, bDisplayAsAdmin));
 
 									// also add to list of users who need this update, since they were in there
 									lstUsersToSend.Add(sess.m_UserID);

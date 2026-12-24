@@ -478,10 +478,14 @@ namespace GenOnlineService.Controllers
 						}
 						else
 						{
-							if (sourceUserData.IsAdmin())
+							bool bShowAdminTag = Program.g_Config?.GetSection("Lobby").GetValue<bool?>("show_admin_tag") ?? false;
+							bool bShowAdminBadge = Program.g_Config?.GetSection("Lobby").GetValue<bool?>("show_admin_badge") ?? false;
+							if (sourceUserData.IsAdmin() && (bShowAdminTag || bShowAdminBadge))
 							{
-								outboundMsg.message = String.Format("[\u2605\u2605GO STAFF\u2605\u2605]    [{0}] {1}", sourceUserData.m_strDisplayName, chatMessage.message);
-								outboundMsg.admin = true;
+								outboundMsg.message = bShowAdminTag
+									? String.Format("[\u2605\u2605GO STAFF\u2605\u2605]    [{0}] {1}", sourceUserData.m_strDisplayName, chatMessage.message)
+									: String.Format("[{0}] {1}", sourceUserData.m_strDisplayName, chatMessage.message);
+								outboundMsg.admin = bShowAdminBadge;
 								outboundMsg.name_change = false;
 							}
 							else
