@@ -667,6 +667,36 @@ namespace GenOnlineService
 			return lstRet;
 		}
 
+		public static async Task<int> KickUser(Int64 userID)
+		{
+			int kicked = 0;
+
+			foreach (var sessionType in m_dictUserSessions.Keys.ToList())
+			{
+				UserWebSocketInstance? activeWs = null;
+				if (m_dictWebsockets.TryGetValue(sessionType, out var wsDict))
+				{
+					wsDict.TryGetValue(userID, out activeWs);
+				}
+
+				bool hadSession = m_dictUserSessions[sessionType].ContainsKey(userID);
+				if (!hadSession && activeWs == null)
+				{
+					continue;
+				}
+
+				if (activeWs != null)
+				{
+					await DeleteSession(userID, sessionType, activeWs, true);
+				}
+
+				await ClearDataFromUser(userID, sessionType);
+				kicked++;
+			}
+
+			return kicked;
+		}
+
 		public static async Task<bool> ClearDataFromUser(Int64 userID, EUserSessionType sessionType)
 		{
 			// NOTE: This is when a player is truly disconnected and we can destroy session, remove form lobby etc, websocket disconnect doesnt mean that because the clietn reconnects
